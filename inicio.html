@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Juego: ¿Qué es la Metafísica?</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 20px;
+      background: linear-gradient(to right, #f9f7ff, #e0f7fa);
+      color: #333;
+    }
+
+    h1 {
+      text-align: center;
+      color: #6a1b9a;
+    }
+
+    p {
+      text-align: center;
+      font-size: 18px;
+      margin-bottom: 30px;
+    }
+
+    .game-container {
+      display: flex;
+      justify-content: space-around;
+      flex-wrap: wrap;
+    }
+
+    .terms, .definitions {
+      width: 45%;
+      min-width: 300px;
+    }
+
+    .draggable, .droppable {
+      border: 2px dashed #7b1fa2;
+      background-color: #f3e5f5;
+      padding: 12px;
+      margin: 10px 0;
+      cursor: grab;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .draggable {
+      background-color: #b2ebf2;
+      color: #004d40;
+      font-weight: bold;
+    }
+
+    .droppable {
+      min-height: 60px;
+      background-color: #fffde7;
+      font-style: italic;
+    }
+
+    .droppable.hovered {
+      background-color: #c8e6c9;
+    }
+
+    button {
+      display: inline-block;
+      margin: 20px auto;
+      padding: 12px 24px;
+      font-size: 18px;
+      font-weight: bold;
+      background-color: #7b1fa2;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #4a0072;
+    }
+
+    #buttons {
+      text-align: center;
+    }
+
+    #result {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🧠 Juego Filosófico: ¿Qué es la Metafísica?</h1>
+  <p>Arrastra cada <strong>respuesta</strong> a la <strong>pregunta correcta</strong>.</p>
+
+  <div class="game-container">
+    <div class="terms">
+      <h2>🟦 Respuestas</h2>
+      <div id="answers-container"></div>
+    </div>
+
+    <div class="definitions">
+      <h2>🟨 Preguntas</h2>
+      <div class="droppable" data-concept="Más allá de la física">1. ¿Qué significa la palabra Metafísica?</div>
+      <div class="droppable" data-concept="Orden didáctico y de conocimiento">2. ¿A qué se debe ese nombre?</div>
+      <div class="droppable" data-concept="Filosofía Prima">3. ¿Cómo llamó Aristóteles a estos estudios?</div>
+      <div class="droppable" data-concept="El ente en cuanto ente y sus atributos esenciales">4. ¿Qué es la “Filosofía prima” según Aristóteles y cuál es su objeto?</div>
+      <div class="droppable" data-concept="Esencia, existencia, ser, causas">5. ¿Qué determinaciones del ente estudia la metafísica?</div>
+      <div class="droppable" data-concept="Conocimiento de entes inmateriales">6. ¿Qué es la Metafísica para Descartes?</div>
+    </div>
+  </div>
+
+  <div id="buttons">
+    <button onclick="checkAnswers()">✅ Verificar</button>
+    <button onclick="restartGame()">🔄 Reiniciar</button>
+  </div>
+
+  <p id="result"></p>
+
+  <script>
+    const answers = [
+      "Más allá de la física",
+      "Orden didáctico y de conocimiento",
+      "Filosofía Prima",
+      "El ente en cuanto ente y sus atributos esenciales",
+      "Esencia, existencia, ser, causas",
+      "Conocimiento de entes inmateriales"
+    ];
+
+    // Mezcla aleatoria
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    // Crear los elementos de respuestas
+    function renderAnswers() {
+      const container = document.getElementById("answers-container");
+      container.innerHTML = ""; // limpiar
+
+      const shuffled = shuffle([...answers]); // nueva copia mezclada
+      shuffled.forEach((text, index) => {
+        const div = document.createElement("div");
+        div.className = "draggable";
+        div.id = "r" + (index + 1);
+        div.draggable = true;
+        div.textContent = text;
+        container.appendChild(div);
+      });
+
+      activateDragAndDrop();
+    }
+
+    // Activar arrastrar y soltar
+    function activateDragAndDrop() {
+      const draggables = document.querySelectorAll('.draggable');
+      const droppables = document.querySelectorAll('.droppable');
+
+      draggables.forEach(draggable => {
+        draggable.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', draggable.textContent.trim());
+        });
+      });
+
+      droppables.forEach(droppable => {
+        droppable.addEventListener('dragover', e => {
+          e.preventDefault();
+          droppable.classList.add('hovered');
+        });
+
+        droppable.addEventListener('dragleave', () => {
+          droppable.classList.remove('hovered');
+        });
+
+        droppable.addEventListener('drop', e => {
+          e.preventDefault();
+          const data = e.dataTransfer.getData('text/plain');
+          const draggedElement = Array.from(document.querySelectorAll('.draggable')).find(el => el.textContent.trim() === data);
+          if (draggedElement) {
+            droppable.innerHTML = '';
+            droppable.appendChild(draggedElement);
+            droppable.classList.remove('hovered');
+          }
+        });
+      });
+    }
+
+    // Verificar respuestas
+    function checkAnswers() {
+      const droppables = document.querySelectorAll('.droppable');
+      let correct = 0;
+
+      droppables.forEach(droppable => {
+        const expected = droppable.getAttribute('data-concept');
+        const actual = droppable.firstElementChild?.textContent.trim();
+        if (expected === actual) {
+          correct++;
+        }
+      });
+
+      const result = document.getElementById('result');
+      if (correct === droppables.length) {
+        result.textContent = "🎉 ¡Perfecto! Todas las respuestas son correctas.";
+        result.style.color = "green";
+      } else {
+        result.textContent = `🔍 Has acertado ${correct} de ${droppables.length}. ¡Sigue practicando!`;
+        result.style.color = "crimson";
+      }
+    }
+
+    // Reiniciar juego
+    function restartGame() {
+      location.reload(); // recarga la página
+    }
+
+    // Cargar juego al inicio
+    window.onload = renderAnswers;
+  </script>
+</body>
+</html>
